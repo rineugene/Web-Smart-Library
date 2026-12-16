@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Library</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://unpkg.com/html5-qrcode@2.3.8"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<style>
+:root{--navy:#173b5e;--teal:#267d7c}body{background:#f3f6fa;color:#203247}.hero{background:linear-gradient(120deg,var(--navy),var(--teal));color:white;border-radius:18px}
+.card{border:0;border-radius:15px;box-shadow:0 4px 18px #17365d12}.nav-pills .nav-link{color:#31516b}.nav-pills .nav-link.active{background:#214f70}
+.btn-primary{background:#225b83;border:0}.muted{color:#718096;font-size:.88rem}#reader{max-width:100%;min-height:260px;margin:auto;background:#101820;border-radius:12px;overflow:hidden}#reader video{width:100%!important;height:auto!important;display:block}#reader canvas{max-width:100%}#reader__scan_region{min-height:220px}#newBarcodePreview{width:100%;max-width:360px;height:100px!important}
+.table td,.table th{vertical-align:middle}.stat{font-size:1.55rem;font-weight:700}
+
+/* ===== Cute pink theme: CSS only ===== */
+:root{
+  --navy:#a83f75; --teal:#e879a8;
+  --pink-50:#fff7fb; --pink-100:#ffeaf3; --pink-200:#ffd1e4;
+  --pink-400:#f28bb8; --pink-600:#cf568d; --pink-700:#a83f75;
+  --ink:#57384a; --muted:#927487;
+}
+*{box-sizing:border-box}
+body{
+  background:radial-gradient(circle at 8% 4%,#ffe5f0 0,transparent 28%),
+             radial-gradient(circle at 95% 18%,#fce3f2 0,transparent 25%),
+             linear-gradient(135deg,#fff9fc,#fff1f7 55%,#fff8fb);
+  color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+.container{max-width:1180px}
+.hero{
+  background:linear-gradient(120deg,#d95f98,#f39abe 58%,#f7b9d2)!important;
+  color:#fff;border:1px solid #ffffff80;border-radius:25px;
+  box-shadow:0 12px 30px #c85a8b2b;position:relative;overflow:hidden;
+}
+.hero:after{content:"✿  ♡  ✿";position:absolute;right:22px;bottom:8px;font-size:1.7rem;opacity:.28;letter-spacing:8px;pointer-events:none}
+.hero .badge{border-radius:999px!important;color:#a83f75!important;background:#fff4f9!important;padding:.55rem .8rem}
+.card{
+  background:#fffafd;border:1px solid #f8dce9!important;border-radius:20px;
+  box-shadow:0 7px 22px #a83f7512;transition:box-shadow .2s,border-color .2s;
+}
+.card:hover{box-shadow:0 10px 26px #a83f751c;border-color:#f2bfd5!important}
+h1,h2,h3,h4{color:#8f3e68}
+.nav-pills{padding:8px;background:#fff7fb;border:1px solid #f8dce9;border-radius:18px}
+.nav-pills .nav-link{color:#a34d78;border-radius:13px;padding:.6rem 1rem;font-weight:600;transition:all .18s}
+.nav-pills .nav-link:hover{background:#ffe5f0;color:#963d6b}
+.nav-pills .nav-link.active{background:linear-gradient(135deg,#d65e96,#ed91b8)!important;color:#fff!important;box-shadow:0 4px 12px #d65e9638}
+.btn{border-radius:12px;font-weight:600;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:linear-gradient(135deg,#d65e96,#ed91b8)!important;border:0!important;color:white!important;box-shadow:0 4px 10px #d65e9630}
+.btn-primary:hover{background:linear-gradient(135deg,#bf4c82,#df7eaa)!important}
+.btn-outline-primary{color:#bd4e83!important;border-color:#e9a5c4!important;background:#fff8fb!important}
+.btn-outline-primary:hover{background:#ffe5f0!important;color:#963d6b!important;border-color:#df85ae!important}
+.btn-outline-secondary{color:#876579!important;border-color:#e8ccda!important;background:#fffafd!important}
+.btn-outline-secondary:hover{background:#fcecf3!important}
+.btn-outline-danger{color:#c34f71!important;border-color:#efb6c8!important}
+.btn-outline-danger:hover{background:#fff0f4!important}
+.form-control,.form-select{border:1px solid #efd0df;border-radius:12px;background:#fffefe;color:#57384a;padding:.62rem .8rem}
+.form-control:focus,.form-select:focus{border-color:#e58bb3;box-shadow:0 0 0 .22rem #f5c5da80;background:#fff}
+.form-control::placeholder{color:#c09aaf}
+.form-label{color:#874765;font-weight:600}
+.input-group .form-control{border-radius:12px 0 0 12px}
+.input-group .btn{border-radius:0 12px 12px 0}
+.table{--bs-table-bg:transparent;color:#63475a}
+.table thead th{background:#fff0f6;color:#9b4c75;border-bottom:1px solid #f3d3e2;font-weight:700;white-space:nowrap}
+.table tbody tr:hover>*{background:#fff6fa}
+.table td,.table th{border-color:#f4e1ea;padding:.65rem .55rem}
+.border{border-color:#f1d5e2!important}
+.bg-white{background:#fffafd!important}
+.rounded{border-radius:13px!important}
+.alert{border:0;border-radius:14px;box-shadow:0 4px 14px #a83f7510}
+.alert-success{background:#f0fbf4;color:#397451}
+.alert-danger{background:#fff0f3;color:#a83f60}
+.badge{border-radius:999px}
+.muted,.text-muted{color:#987b8d!important}
+.stat{color:#c65389}
+#reader{background:#3c2633;border:5px solid #ffe0ed;border-radius:18px;min-height:260px;box-shadow:inset 0 0 0 1px #ffffff30,0 5px 16px #a83f7518}
+#reader video{border-radius:12px}
+#reader__scan_region{min-height:220px}
+#newBarcodePreview{background:#fff;border:1px dashed #efbfd4;border-radius:12px;padding:8px}
+footer{color:#a08094!important}
+@media(max-width:576px){
+ .container{padding-left:14px;padding-right:14px}
+ .hero{border-radius:20px;padding:1.25rem!important}
+ .nav-pills{gap:6px!important}
+ .nav-pills .nav-link{padding:.55rem .72rem;font-size:.9rem}
+ .card{border-radius:17px}
+}
+
+</style>
+
+<style id="glow-inspired-dashboard-theme">
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap');
+:root{--cream:#fff8f0;--white:#fffefd;--pink:#f8c8dc;--pink-soft:#fff0f5;--rose:#d8a7b1;--rose-deep:#a97784;--ink:#5c4b51;--muted:#927d83;--line:#f0dfe1;--shadow:0 8px 24px rgba(115,77,86,.07)}
+*{box-sizing:border-box} body{font-family:'Poppins',sans-serif;background:var(--cream);color:var(--ink);font-size:14px;line-height:1.6}
+.container{max-width:1240px;padding-left:24px;padding-right:24px}
+.hero{background:rgba(255,255,255,.88)!important;color:var(--ink)!important;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:22px 28px!important}
+.hero h1{font-family:'Playfair Display',serif;color:var(--rose-deep);font-size:29px;font-weight:700;letter-spacing:.1px}
+.hero .badge{background:var(--pink-soft)!important;color:var(--rose-deep)!important;border:1px solid #f1dce3;padding:8px 12px;border-radius:30px!important;font-weight:500}
+.nav-pills{padding:8px;background:#fffdfb;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 12px rgba(115,77,86,.035)}
+.nav-pills .nav-link{font-family:'Poppins',sans-serif;color:#806b70;border-radius:11px;padding:10px 17px;font-size:13px;font-weight:500;transition:.2s}
+.nav-pills .nav-link:hover{background:#fff1f5;color:var(--rose-deep)}
+.nav-pills .nav-link.active{background:var(--rose-deep)!important;color:#fff!important;box-shadow:0 4px 10px rgba(169,119,132,.2)}
+.card{background:var(--white);border:1px solid var(--line)!important;border-radius:18px;box-shadow:var(--shadow);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:0 10px 26px rgba(115,77,86,.09);border-color:#e8cbd1!important}
+h1,h2,h3,h4,.section-title{font-family:'Playfair Display',serif;color:var(--rose-deep)}
+.btn{font-family:'Poppins',sans-serif;border-radius:11px;font-size:13px;font-weight:500;padding:9px 15px;transition:.2s}
+.btn-primary{background:var(--rose-deep)!important;border-color:var(--rose-deep)!important;color:#fff!important;box-shadow:0 3px 9px rgba(169,119,132,.16)}
+.btn-primary:hover{background:#966572!important;border-color:#966572!important;transform:translateY(-1px)}
+.btn-outline-primary{color:var(--rose-deep)!important;border-color:#d9b4bd!important;background:#fffdfd!important}.btn-outline-primary:hover{background:var(--pink-soft)!important}
+.btn-outline-secondary{color:#806d72!important;border-color:#e4d4d6!important;background:#fffdfb!important}
+.form-control,.form-select{border:1px solid #ead9dc;border-radius:10px;background:#fffefd;color:var(--ink);font-family:'Poppins',sans-serif;font-size:13px;padding:10px 12px}
+.form-control:focus,.form-select:focus{border-color:#d8a7b1;box-shadow:0 0 0 .2rem rgba(216,167,177,.18)}
+.form-label{color:#765d64;font-size:12px;font-weight:600}
+.table{--bs-table-bg:transparent;color:#66545a;font-size:12px}.table thead th{background:#fbf1f0;color:#8d6973;border-bottom:1px solid var(--line);font-weight:600;white-space:nowrap}.table td,.table th{border-color:#f1e5e5;padding:10px 9px;vertical-align:middle}.table tbody tr:hover>*{background:#fff9f7}
+.muted,.text-muted{color:var(--muted)!important}.alert{border:1px solid var(--line);border-radius:13px}.alert-success{background:#f1f7ef;color:#52714e}.alert-danger{background:#fff1f0;color:#9b5d61}
+.dashboard-welcome{position:relative;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:205px;padding:30px 38px;border:1px solid #ead7d7;border-radius:23px;overflow:hidden;background:linear-gradient(105deg,#f8e9e5 0%,#f9eeea 56%,#f3e0e2 100%);box-shadow:var(--shadow)}
+.dashboard-welcome:after{content:'';position:absolute;width:280px;height:280px;border-radius:50%;right:9%;top:-150px;background:rgba(255,255,255,.34)}
+.welcome-copy{position:relative;z-index:2}.eyebrow{display:block;color:#a17b83;font-size:9px;letter-spacing:2px;font-weight:700;margin-bottom:8px}.welcome-copy h2{font-size:29px;line-height:1.25;margin:0 0 9px;color:#75545d}.welcome-copy h2 span{color:#c58d9a}.welcome-copy p{font-size:12px;color:#88747a;margin:0 0 19px}.welcome-actions{display:flex;flex-wrap:wrap;gap:9px}.welcome-actions .btn-light{background:#fffdfb;border:1px solid #ead6d8;color:#8b626d}.btn-welcome-outline{background:transparent;border:1px solid #cdaab0;color:#805e66}.btn-welcome-outline:hover{background:#fff8f6;color:#805e66}
+.welcome-art{width:190px;height:145px;flex:0 0 190px;display:grid;place-items:center;position:relative;z-index:1}.book-stack{position:relative;width:145px;height:110px;transform:rotate(-5deg)}.book-stack i{position:absolute;left:15px;width:118px;height:28px;border-radius:7px 12px 12px 7px;box-shadow:0 5px 8px #9f75801c;border:1px solid #ffffffa6}.book-stack i:nth-child(1){bottom:7px;background:#c58e99;transform:rotate(4deg)}.book-stack i:nth-child(2){bottom:35px;left:4px;background:#f4d8d2;transform:rotate(-5deg)}.book-stack i:nth-child(3){bottom:63px;left:22px;background:#fffaf5;transform:rotate(5deg)}.book-stack b{position:absolute;right:2px;top:-4px;color:#b47d89;font-size:35px;font-weight:400}
+.section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:26px 2px 12px}.section-heading h3,.panel-heading h3,.guide-panel h3{font-size:21px;margin:0 0 3px;color:#795861}.section-heading p{font-size:11px;color:var(--muted);margin:0}.live-note{font-size:10px;color:#7c8a73;background:#f1f5ed;border:1px solid #e1eadb;border-radius:30px;padding:6px 10px;white-space:nowrap}.live-note i{display:inline-block;width:6px;height:6px;background:#8ca57f;border-radius:50%;margin-right:5px}
+.metric-card{padding:17px 18px;min-height:118px}.metric-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.metric-label{font-size:11px;color:#88747a;font-weight:500}.metric-icon{width:30px;height:30px;border-radius:10px;background:#fbefef;color:#b17f89;display:grid;place-items:center;font-size:15px}.metric-value{font-family:'Playfair Display',serif;color:#795861;font-size:27px;font-weight:700;line-height:1.2;margin-top:9px;overflow-wrap:anywhere}.metric-caption{font-size:9px;color:#b09da1;margin-top:3px;letter-spacing:.2px}
+.dashboard-bottom{margin-top:4px}.dashboard-panel{padding:21px 22px}.panel-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.panel-heading h3{margin:0}.panel-flower{font-size:25px;color:#d5a9b1}.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.quick-action{display:flex;align-items:center;gap:10px;text-align:left;padding:13px 11px;background:#fffdfb;border:1px solid #f0e3e2;border-radius:13px;color:var(--ink);transition:.2s;min-width:0}.quick-action:hover{background:#fff6f5;border-color:#dfc2c6;transform:translateY(-2px)}.quick-icon{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:grid;place-items:center;font-size:16px}.icon-book{background:#f7e8e4;color:#a97880}.icon-member{background:#f4eee3;color:#9c8768}.icon-scan{background:#eaf0e9;color:#728b70}.icon-report{background:#f1eaf2;color:#947a9b}.quick-action b{display:block;font-size:11px;font-weight:600;color:#765b63}.quick-action small{display:block;font-size:9px;line-height:1.45;color:#a08c91;margin-top:2px}.quick-action strong{margin-left:auto;color:#b99aa0;font-size:19px;font-weight:400}
+.guide-panel{background:#fffdfb}.guide-panel h3{margin-bottom:17px}.guide-list{list-style:none;margin:0;padding:0}.guide-list li{display:flex;gap:12px;align-items:flex-start;padding:0 0 15px;position:relative}.guide-list li:not(:last-child):after{content:'';position:absolute;left:15px;top:31px;bottom:2px;width:1px;background:#ead9dc}.guide-list li>span{width:31px;height:31px;flex:0 0 31px;border-radius:50%;display:grid;place-items:center;background:#f8eded;color:#a87d85;font-size:9px;font-weight:700}.guide-list b{display:block;font-size:11px;color:#765b63;margin:1px 0 3px}.guide-list small{display:block;font-size:10px;color:#9a858b;line-height:1.5}.guide-tip{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;background:#fbf2ef;border-radius:10px;color:#b07f89;font-size:14px;margin-top:1px}.guide-tip span{font-size:10px;color:#8e747a;line-height:1.5}
+#reader{background:#292327;border:4px solid #f1dfe0;border-radius:15px;min-height:260px;box-shadow:inset 0 0 0 1px #ffffff30,0 5px 16px #6d4b5410}#reader video{border-radius:10px}#newBarcodePreview{background:#fff;border:1px dashed #e5c9cc;border-radius:10px;padding:8px}
+footer{color:#a58e93!important;font-size:11px;padding:12px 0 4px}
+@media(max-width:767px){.container{padding-left:14px;padding-right:14px}.dashboard-welcome{padding:23px 21px;min-height:170px}.welcome-copy h2{font-size:23px}.welcome-art{width:105px;flex-basis:105px;transform:scale(.78);transform-origin:center right}.section-heading{align-items:flex-start;flex-direction:column}.quick-grid{grid-template-columns:1fr}.metric-card{padding:14px;min-height:108px}.metric-value{font-size:23px}.hero{padding:18px!important}}
+@media(max-width:420px){.welcome-art{display:none}.welcome-copy h2{font-size:21px}.nav-pills .nav-link{padding:8px 10px;font-size:11px}.welcome-actions .btn{font-size:11px;padding:8px 11px}}
+/* Fix interaksi form: pastikan elemen input bisa diklik, difokuskan, dan diketik */
+form, form *{pointer-events:auto}
+form{position:relative;z-index:2}
+input.form-control,textarea.form-control,select.form-select{
+  position:relative;z-index:3;pointer-events:auto!important;
+  user-select:text!important;-webkit-user-select:text!important;
+  opacity:1!important;cursor:text
+}
+input[readonly],textarea[readonly]{cursor:text}
+.tab:not(.d-none){position:relative;isolation:isolate}
+
+</style>
+<style id="scan-popup-style">
+#scanPopup{position:fixed;right:22px;top:22px;z-index:99999;min-width:270px;max-width:min(390px,calc(100vw - 32px));padding:15px 18px;border-radius:18px;background:#fff0f6;border:2px solid #f6a8c8;box-shadow:0 12px 35px rgba(190,70,125,.22);display:flex;align-items:flex-start;gap:12px;opacity:0;transform:translateY(-14px);pointer-events:none;transition:opacity .22s ease,transform .22s ease;color:#71334f}
+#scanPopup.show{opacity:1;transform:translateY(0)}
+#scanPopup.success{background:#fff0f6;border-color:#ee91ba}
+#scanPopup.error{background:#fff1f1;border-color:#ef9a9a;color:#873c49}
+#scanPopup .popup-icon{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;background:#f8c4da;font-size:19px;font-weight:800}
+#scanPopup.error .popup-icon{background:#ffd2d2}
+#scanPopup .popup-title{font-weight:800;margin:0 0 3px;font-size:14px}
+#scanPopup .popup-message{font-size:13px;line-height:1.4;margin:0;overflow-wrap:anywhere}
+@media(max-width:600px){#scanPopup{top:12px;right:12px;left:12px;max-width:none;min-width:0}}
+</style>
+<style id="return-tab-style">
+#readerReturn{max-width:100%;min-height:260px;margin:auto;background:#292327;border:4px solid #f1dfe0;border-radius:15px;overflow:hidden;box-shadow:inset 0 0 0 1px #ffffff30,0 5px 16px #6d4b5410}
+#readerReturn video{width:100%!important;height:auto!important;display:block;border-radius:10px}#readerReturn canvas{max-width:100%}#readerReturn__scan_region{min-height:220px}
+.ret-info{display:grid;grid-template-columns:140px 1fr;gap:8px 14px;margin:0 0 16px;font-size:13px}.ret-info dt{color:var(--muted);font-weight:500}.ret-info dd{margin:0;color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+.ret-box{border-radius:13px;padding:12px 14px;font-size:13px;margin-bottom:16px}.ret-ok{background:#f1f7ef;color:#52714e;border:1px solid #e1eadb}.ret-late{background:#fff1f0;color:#9b5d61;border:1px solid #f0d6d4}
+.ret-box b{font-size:15px}.ret-badge{display:inline-block;border-radius:30px;padding:3px 10px;font-size:11px;font-weight:600}.ret-badge.ok{background:#f1f7ef;color:#52714e}.ret-badge.late{background:#fff1f0;color:#9b5d61}
+@media(max-width:576px){.ret-info{grid-template-columns:1fr;gap:2px}.ret-info dd{margin-bottom:8px}}
+</style>
+<style id="member-qr-style">
+#readerMember{max-width:100%;min-height:240px;margin:auto;background:#292327;border:4px solid #f1dfe0;border-radius:15px;overflow:hidden;box-shadow:inset 0 0 0 1px #ffffff30,0 5px 16px #6d4b5410}
+#readerMember video{width:100%!important;height:auto!important;display:block;border-radius:10px}#readerMember canvas{max-width:100%}#readerMember__scan_region{min-height:200px}
+</style>
+</head><body>
+<div id="scanPopup" role="status" aria-live="polite"><div class="popup-icon" id="scanPopupIcon">✓</div><div><p class="popup-title" id="scanPopupTitle">Berhasil!</p><p class="popup-message" id="scanPopupMessage"></p></div></div><div class="container py-4">
+<div class="hero p-4 mb-4"><div class="d-flex flex-wrap justify-content-between gap-2"><div><h1 class="h3 mb-1">📚 Smart Library</h1><div>Perpustakaan mini berbasis barcode</div></div><span class="badge bg-light text-dark align-self-start">Alfiana • Anjani</span></div></div>
+<div id="alert" class="alert d-none" role="alert"></div>
+<ul class="nav nav-pills flex-wrap gap-2 mb-3">
+<li class="nav-item"><button class="nav-link active" data-tab="dashboard">Dashboard</button></li>
+<li class="nav-item"><button class="nav-link" data-tab="booksTab">Buku</button></li>
+<li class="nav-item"><button class="nav-link" data-tab="membersTab">Anggota</button></li>
+<li class="nav-item"><button class="nav-link" data-tab="transactionTab">Peminjaman</button></li>
+<li class="nav-item"><button class="nav-link" data-tab="returnTab">Pengembalian</button></li>
+<li class="nav-item"><button class="nav-link" data-tab="reportTab">Laporan & Denda</button></li></ul>
+
+<section id="dashboard" class="tab">
+<div class="dashboard-welcome mb-4">
+  <div class="welcome-copy"><span class="eyebrow">RINGKASAN PERPUSTAKAAN</span><h2>Selamat datang di Smart Library <span>♡</span></h2><p>Kelola koleksi, anggota, dan peminjaman buku dalam satu tempat.</p>
+    <div class="welcome-actions"><button class="btn btn-light" data-tab="booksTab">＋ Tambah buku</button><button class="btn btn-welcome-outline" data-tab="transactionTab">▦ Buka transaksi</button></div>
+  </div><div class="welcome-art" aria-hidden="true"><div class="book-stack"><i></i><i></i><i></i><b>✿</b></div></div>
+</div>
+<div class="row g-3 d-none" id="stats"></div>
+<div class="row g-3 mt-1 dashboard-bottom">
+ <div class="col-lg-7"><div class="card dashboard-panel h-100"><div class="panel-heading"><div><span class="eyebrow">MULAI DARI SINI</span><h3>Akses cepat</h3></div><span class="panel-flower">✿</span></div>
+  <div class="quick-grid">
+   <button class="quick-action" data-tab="booksTab"><span class="quick-icon icon-book">▤</span><span><b>Kelola buku</b><small>Tambah koleksi dan cetak barcode</small></span><strong>›</strong></button>
+   <button class="quick-action" data-tab="membersTab"><span class="quick-icon icon-member">♙</span><span><b>Data anggota</b><small>Daftarkan dan lihat anggota</small></span><strong>›</strong></button>
+   <button class="quick-action" data-tab="transactionTab"><span class="quick-icon icon-scan">▦</span><span><b>Peminjaman</b><small>Scan untuk pinjam buku</small></span><strong>›</strong></button>
+   <button class="quick-action" data-tab="returnTab"><span class="quick-icon icon-scan">▦</span><span><b>Pengembalian</b><small>Scan untuk kembalikan buku</small></span><strong>›</strong></button>
+   <button class="quick-action" data-tab="reportTab"><span class="quick-icon icon-report">▥</span><span><b>Laporan & denda</b><small>Pantau transaksi dan pembayaran</small></span><strong>›</strong></button>
+  </div>
+ </div></div>
+ <div class="col-lg-5"><div class="card dashboard-panel h-100 guide-panel"><span class="eyebrow">PANDUAN SINGKAT</span><h3>Alur penggunaan</h3>
+  <ol class="guide-list"><li><span>01</span><div><b>Tambahkan buku</b><small>Isi data koleksi dan buat barcode otomatis.</small></div></li><li><span>02</span><div><b>Daftarkan anggota</b><small>Masukkan identitas anggota perpustakaan.</small></div></li><li><span>03</span><div><b>Catat transaksi</b><small>Buka menu transaksi dan scan barcode buku.</small></div></li></ol>
+  <div class="guide-tip">♡ <span>Tips: pastikan barcode terlihat jelas saat proses pemindaian.</span></div>
+ </div></div>
+</div></section>
+
+<section id="booksTab" class="tab d-none"><div class="row g-3"><div class="col-lg-4"><div class="card p-3"><h2 class="h5">Tambah buku</h2>
+<form id="bookForm"><label class="form-label">Barcode otomatis</label><div class="input-group mb-2"><input class="form-control" id="bBarcode" required placeholder="BK001"><button class="btn btn-outline-secondary" type="button" id="newBarcode">Buat ulang</button></div><div class="border rounded bg-white p-2 mb-3 text-center"><svg id="newBarcodePreview" style="max-width:100%;height:75px"></svg><div id="newBarcodeText" class="small text-muted"></div></div>
+<label class="form-label">Judul buku</label><input class="form-control mb-2" id="bTitle" required>
+<label class="form-label">Penulis</label><input class="form-control mb-2" id="bAuthor">
+<label class="form-label">Kategori</label><input class="form-control mb-2" id="bCategory">
+<label class="form-label">Jumlah stok</label><input class="form-control mb-3" id="bStock" type="number" min="1" value="1" required>
+<button class="btn btn-primary w-100">Simpan buku</button></form></div></div>
+<div class="col-lg-8"><div class="card p-3"><div class="d-flex justify-content-between"><h2 class="h5">Daftar buku</h2><button class="btn btn-sm btn-outline-primary" onclick="loadAll()">Refresh</button></div><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Barcode</th><th>Judul</th><th>Penulis</th><th>Stok</th><th>Label</th><th></th></tr></thead><tbody id="bookRows"></tbody></table></div></div></div></div></section>
+
+<section id="membersTab" class="tab d-none"><div class="row g-3"><div class="col-lg-4"><div class="card p-3"><h2 class="h5">Tambah anggota</h2>
+<form id="memberForm"><label class="form-label">Kode anggota</label><input id="mCode" class="form-control mb-2" required placeholder="AG001">
+<label class="form-label">Nama lengkap</label><input id="mName" class="form-control mb-2" required>
+<label class="form-label">Nomor HP</label><input id="mPhone" class="form-control mb-2">
+<label class="form-label">Email</label><input id="mEmail" class="form-control mb-2" type="email">
+<label class="form-label">Alamat</label><textarea id="mAddress" class="form-control mb-3"></textarea>
+<button class="btn btn-primary w-100">Simpan anggota</button></form></div></div>
+<div class="col-lg-8"><div class="card p-3"><h2 class="h5">Daftar anggota</h2><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Kode</th><th>Nama</th><th>Telepon</th><th>Email</th><th></th></tr></thead><tbody id="memberRows"></tbody></table></div></div></div></div></section>
+
+<section id="transactionTab" class="tab d-none"><div class="row g-3"><div class="col-lg-5"><div class="card p-3"><h2 class="h5">Scan barcode buku</h2><p class="muted">Saat menu Transaksi dibuka, kamera akan otomatis meminta izin dan mulai scan. Pastikan barcode terlihat jelas di layar.</p><div id="reader"></div><div class="d-flex gap-2 mt-2"><button id="startScan" class="btn btn-outline-primary flex-fill">Mulai ulang kamera</button><button id="stopScan" class="btn btn-outline-secondary" disabled>Stop</button></div><div id="scanStatus" class="small muted mt-2" aria-live="polite">Buka menu Transaksi untuk mengaktifkan kamera.</div>
+<label class="form-label mt-3">Barcode hasil scan / input manual</label><input id="txBarcode" class="form-control" placeholder="BK001"></div></div>
+<div class="col-lg-7"><div class="card p-3 mb-3"><h2 class="h5">Peminjaman</h2><label class="form-label">Kode anggota</label><div class="input-group mb-2"><input id="txMember" class="form-control" placeholder="AG001"><button id="scanMemberBtn" type="button" class="btn btn-outline-primary">▦ Scan anggota</button></div>
+<div id="memberScanBox" class="d-none mb-3"><div id="readerMember"></div><div class="d-flex align-items-center gap-2 mt-2"><div id="memberScanStatus" class="small muted flex-fill" aria-live="polite"></div><button id="cancelMemberScan" type="button" class="btn btn-sm btn-outline-secondary">Batal</button></div></div><label class="form-label">Lama pinjam (hari)</label><input id="txDays" class="form-control mb-3" type="number" min="1" max="30" value="7"><button id="borrowBtn" class="btn btn-primary">Catat peminjaman</button></div>
+<div class="card p-3 d-none"><h2 class="h5">Pengembalian</h2><p class="muted">Scan barcode buku yang dikembalikan, lalu tekan tombol berikut.</p><button id="returnBtn" class="btn btn-outline-primary">Catat pengembalian</button><div class="small mt-2 muted">Denda otomatis: Rp1.000 untuk setiap hari keterlambatan.</div></div></div></div>
+<div class="card p-3 mt-3"><h2 class="h5">Riwayat peminjaman</h2><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Buku</th><th>Anggota</th><th>Pinjam</th><th>Jatuh tempo</th><th>Kembali</th><th>Status</th></tr></thead><tbody id="loanRows"></tbody></table></div></div></section>
+
+<section id="returnTab" class="tab d-none"><div class="row g-3">
+<div class="col-lg-5"><div class="card p-3"><h2 class="h5">Scan buku yang dikembalikan</h2><p class="muted">Arahkan kamera ke barcode buku, atau ketik kode secara manual lalu tekan Cari.</p><div id="readerReturn"></div>
+<div class="d-flex gap-2 mt-2"><button id="rStart" type="button" class="btn btn-outline-primary flex-fill">Mulai ulang kamera</button><button id="rStop" type="button" class="btn btn-outline-secondary" disabled>Stop</button></div>
+<div id="rScanStatus" class="small muted mt-2" aria-live="polite">Buka menu Pengembalian untuk mengaktifkan kamera.</div>
+<label class="form-label mt-3">Barcode buku / input manual</label><div class="input-group"><input id="rBarcode" class="form-control" placeholder="BK001" autocomplete="off"><button id="rSearch" type="button" class="btn btn-outline-primary">Cari</button></div></div></div>
+<div class="col-lg-7"><div class="card p-3 h-100"><h2 class="h5">Detail pengembalian</h2><div id="rDetail"><p class="muted mb-0">Scan atau masukkan barcode buku untuk melihat data peminjamannya.</p></div></div></div></div>
+<div class="card p-3 mt-3"><div class="d-flex justify-content-between flex-wrap gap-2"><h2 class="h5">Buku yang sedang dipinjam</h2><button type="button" class="btn btn-sm btn-outline-primary" id="rRefresh">Refresh</button></div>
+<div class="table-responsive"><table class="table table-sm"><thead><tr><th>Buku</th><th>Anggota</th><th>Pinjam</th><th>Jatuh tempo</th><th>Status</th><th></th></tr></thead><tbody id="rActiveRows"></tbody></table></div></div></section>
+
+<section id="reportTab" class="tab d-none"><div class="card p-3 mb-3"><h2 class="h5">Ringkasan laporan</h2><div class="row g-3" id="reportStats"></div></div>
+<div class="card p-3"><div class="d-flex justify-content-between flex-wrap gap-2"><h2 class="h5">Daftar denda</h2><button class="btn btn-outline-primary btn-sm" onclick="window.print()">Cetak laporan</button></div>
+<div class="table-responsive"><table class="table table-sm"><thead><tr><th>Anggota</th><th>Buku</th><th>Hari terlambat</th><th>Denda</th><th>Status</th><th></th></tr></thead><tbody id="fineRows"></tbody></table></div></div></section>
+<footer class="muted text-center mt-4">Smart Library • Prototype proyek UAS IMK</footer></div>
+<script>
+const api='/api';let scanner=null;let scanFailTimer=null;let scanPopupTimer=null;
+function scanPopup(type,title,message){const box=$('scanPopup');if(!box)return;box.className=type+' show';$('scanPopupIcon').textContent=type==='success'?'✓':'!';$('scanPopupTitle').textContent=title;$('scanPopupMessage').textContent=message;clearTimeout(scanPopupTimer);scanPopupTimer=setTimeout(()=>box.classList.remove('show'),4200);}
+
+const $=id=>document.getElementById(id);
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function msg(s,ok=true){$('alert').textContent=s;$('alert').className='alert '+(ok?'alert-success':'alert-danger');window.scrollTo({top:0,behavior:'smooth'});}
+async function req(path,opts={}){const r=await fetch(api+path,{headers:{'Content-Type':'application/json'},...opts});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.message||'Permintaan gagal');return d;}
+async function post(path,data){return req(path,{method:'POST',body:JSON.stringify(data)});}
+window.printBarcode=(code,title)=>{const w=window.open('','_blank','width=420,height=300');if(!w){msg('Izinkan pop-up untuk mencetak barcode.',false);return;}w.document.write(`<!doctype html><html><head><title>Label Barcode</title><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script><style>body{font-family:Arial;text-align:center;padding:24px}.label{width:320px;margin:auto;border:1px solid #ddd;padding:16px}svg{width:100%;height:90px}</style></head><body><div class="label"><b>${esc(title)}</b><svg id="code"></svg><div>${esc(code)}</div></div><script>JsBarcode('#code',${JSON.stringify(code)},{format:'CODE128',displayValue:false});window.onload=()=>setTimeout(()=>window.print(),300);<\/script></body></html>`);w.document.close();};
+async function loadBooks(){let a=await req('/books');$('bookRows').innerHTML=a.map(b=>`<tr><td><div class="small fw-semibold">${esc(b.barcode)}</div><svg id="bookbar-${b.id}" style="width:150px;height:48px"></svg></td><td>${esc(b.title)}</td><td>${esc(b.author)}</td><td>${b.available}/${b.stock}</td><td><button class="btn btn-sm btn-outline-primary" onclick="printBarcode('${esc(b.barcode)}','${esc(b.title).replace(/'/g,'&#39;')}')">Cetak</button></td><td><button class="btn btn-sm btn-outline-danger" onclick="deleteBook(${b.id})">Hapus</button></td></tr>`).join('')||'<tr><td colspan="6">Belum ada buku.</td></tr>';a.forEach(b=>{let el=$('bookbar-'+b.id);if(el&&window.JsBarcode)JsBarcode(el,b.barcode,{format:'CODE128',displayValue:true,fontSize:12,width:2,margin:8,height:45,lineColor:'#000',background:'#fff'});});}
+async function loadMembers(){let a=await req('/members');$('memberRows').innerHTML=a.map(m=>`<tr><td>${esc(m.memberCode)}</td><td>${esc(m.name)}</td><td>${esc(m.phone)}</td><td>${esc(m.email)}</td><td class="text-nowrap"><button class="btn btn-sm btn-outline-primary me-1" data-card="${esc(m.memberCode)}" data-name="${esc(m.name)}">Kartu</button><button class="btn btn-sm btn-outline-danger" onclick="deleteMember(${m.id})">Hapus</button></td></tr>`).join('')||'<tr><td colspan="5">Belum ada anggota.</td></tr>';}
+async function loadLoans(){let a=await req('/loans');$('loanRows').innerHTML=a.map(l=>`<tr><td>${esc(l.bookTitle)}<br><small>${esc(l.barcode)}</small></td><td>${esc(l.memberName)}</td><td>${l.borrowDate}</td><td>${l.dueDate}</td><td>${l.returnDate||'-'}</td><td>${l.status}</td></tr>`).join('')||'<tr><td colspan="6">Belum ada transaksi.</td></tr>';}
+function stat(label,value){const icons={'Judul buku':'▤','Eksemplar tersedia':'♡','Anggota':'♙','Pinjaman aktif':'↗','Total transaksi':'▦','Buku dikembalikan':'✓','Denda belum lunas':'Rp','Transaksi denda':'⌁'};return `<div class="col-6 col-xl-3"><div class="card metric-card h-100"><div class="metric-top"><span class="metric-label">${label}</span><span class="metric-icon">${icons[label]||'✿'}</span></div><div class="metric-value">${value}</div><div class="metric-caption">Data perpustakaan</div></div></div>`;}
+async function loadReports(){let r=await req('/reports');$('stats').innerHTML=stat('Judul buku',r.totalBooks)+stat('Eksemplar tersedia',r.availableCopies)+stat('Anggota',r.totalMembers)+stat('Pinjaman aktif',r.activeLoans);
+$('reportStats').innerHTML=stat('Total transaksi',r.totalTransactions)+stat('Buku dikembalikan',r.returnedLoans)+stat('Denda belum lunas','Rp '+Number(r.unpaidFines).toLocaleString('id-ID'))+stat('Transaksi denda',r.fineTransactions);
+let fs=await req('/fines');$('fineRows').innerHTML=fs.map(f=>`<tr><td>${esc(f.memberName)}</td><td>${esc(f.bookTitle)}</td><td>${f.lateDays}</td><td>Rp ${Number(f.amount).toLocaleString('id-ID')}</td><td>${f.paymentStatus}</td><td>${f.paymentStatus!=='LUNAS'?`<button class="btn btn-sm btn-success" onclick="payFine(${f.id})">Tandai lunas</button>`:'-'}</td></tr>`).join('')||'<tr><td colspan="6">Belum ada denda.</td></tr>';}
+async function loadAll(){try{await Promise.all([loadBooks(),loadMembers(),loadLoans(),loadReports()]);}catch(e){msg(e.message,false);}}
+$('bookForm').onsubmit=async e=>{e.preventDefault();try{await post('/books',{barcode:$('bBarcode').value,title:$('bTitle').value,author:$('bAuthor').value,category:$('bCategory').value,stock:Number($('bStock').value)});msg('Data buku berhasil disimpan.');e.target.reset();$('bStock').value=1;await generateBarcode();loadAll();}catch(x){msg(x.message,false);}};
+$('memberForm').onsubmit=async e=>{e.preventDefault();try{await post('/members',{memberCode:$('mCode').value,name:$('mName').value,phone:$('mPhone').value,email:$('mEmail').value,address:$('mAddress').value});msg('Anggota berhasil didaftarkan.');e.target.reset();loadAll();}catch(x){msg(x.message,false);}};
+window.deleteBook=async id=>{if(!confirm('Hapus buku ini?'))return;try{let d=await req('/books/'+id,{method:'DELETE'});msg(d.message);loadAll();}catch(e){msg(e.message,false);}};
+window.deleteMember=async id=>{if(!confirm('Hapus anggota ini?'))return;try{let d=await req('/members/'+id,{method:'DELETE'});msg(d.message);loadAll();}catch(e){msg(e.message,false);}};
+$('borrowBtn').onclick=async()=>{try{let d=await post('/borrow',{barcode:$('txBarcode').value,memberCode:$('txMember').value,loanDays:Number($('txDays').value)});msg(d.message+' Jatuh tempo: '+d.dueDate);loadAll();}catch(e){msg(e.message,false);}};
+$('returnBtn').onclick=async()=>{try{let d=await post('/return',{barcode:$('txBarcode').value});msg(d.message+' Terlambat '+d.lateDays+' hari. Denda: Rp '+Number(d.fine).toLocaleString('id-ID'));loadAll();}catch(e){msg(e.message,false);}};
+window.payFine=async id=>{try{let d=await post('/fines/'+id+'/pay',{});msg(d.message);loadAll();}catch(e){msg(e.message,false);}};
+async function startCameraScan(){
+  const startBtn=$('startScan');
+  if(!window.Html5Qrcode){$('scanStatus').textContent='Library scanner belum termuat. Periksa koneksi internet.';return;}
+  try{
+    if(scanner && scanner.isScanning) return;
+    if(scanner){try{await scanner.clear();}catch(_){}}
+    scanner=new Html5Qrcode('reader',{
+      verbose:false,
+      formatsToSupport:[
+        Html5QrcodeSupportedFormats.CODE_128,
+        Html5QrcodeSupportedFormats.CODE_39,
+        Html5QrcodeSupportedFormats.EAN_13,
+        Html5QrcodeSupportedFormats.EAN_8,
+        Html5QrcodeSupportedFormats.UPC_A,
+        Html5QrcodeSupportedFormats.UPC_E,
+        Html5QrcodeSupportedFormats.ITF,
+        Html5QrcodeSupportedFormats.QR_CODE
+      ]
+    });
+    startBtn.disabled=true;
+    $('scanStatus').textContent='Meminta izin kamera...';
+    const cameras=await Html5Qrcode.getCameras();
+    if(!cameras || cameras.length===0) throw new Error('Kamera tidak ditemukan.');
+    const camera=cameras.find(c=>/back|rear|environment|belakang/i.test(c.label))||cameras[0];
+    scanBusy=false;
+    await scanner.start(
+      camera.id,
+      {fps:15, aspectRatio:1.777, videoConstraints:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}},
+      async text=>{
+        if(scanBusy)return;
+        scanBusy=true;
+        $('txBarcode').value=text.trim();
+        $('scanStatus').textContent='Barcode terbaca: '+text.trim();
+        clearTimeout(scanFailTimer);
+        scanPopup('success','Barcode berhasil discan!','Kode buku '+text.trim()+' sudah masuk ke kolom barcode.');
+        msg('Barcode berhasil terbaca: '+text.trim());
+        try{await scanner.stop();}catch(_){}
+        $('stopScan').disabled=true;
+        startBtn.disabled=false;
+      },
+      ()=>{}
+    );
+    $('stopScan').disabled=false;
+    $('scanStatus').textContent='Kamera aktif. Arahkan seluruh garis barcode ke kamera.';
+    clearTimeout(scanFailTimer);
+    scanFailTimer=setTimeout(()=>{if(scanner && scanner.isScanning)scanPopup('error','Barcode belum terbaca','Coba dekatkan barcode, pastikan seluruh garis terlihat, dan hindari pantulan cahaya. Kamera tetap aktif.');},15000);
+  }catch(e){
+    startBtn.disabled=false;
+    const detail=e && e.message ? e.message : String(e);
+    $('scanStatus').textContent='Scanner gagal: '+detail+'. Kamera membutuhkan izin dan HTTPS atau localhost.';
+    clearTimeout(scanFailTimer);
+    scanPopup('error','Kamera gagal dibuka',detail+'. Periksa izin kamera dan gunakan HTTPS atau localhost.');
+  }
+}
+async function stopCameraScan(){
+  clearTimeout(scanFailTimer);
+  try{if(scanner && scanner.isScanning)await scanner.stop();}
+  catch(e){$('scanStatus').textContent='Gagal menghentikan kamera: '+e.message;}
+  $('stopScan').disabled=true;
+  $('startScan').disabled=false;
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=async()=>{
+  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  document.querySelectorAll('.tab').forEach(x=>x.classList.add('d-none'));
+  $(b.dataset.tab).classList.remove('d-none');
+  if(b.dataset.tab==='reportTab')loadReports();
+  if(b.dataset.tab==='transactionTab') await startCameraScan();
+  else if(scanner && scanner.isScanning) await stopCameraScan();
+});
+$('newBarcode').onclick=generateBarcode;
+$('startScan').onclick=startCameraScan;
+$('stopScan').onclick=stopCameraScan;
+async function generateBarcode(){try{const d=await req('/barcodes/generate');$('bBarcode').value=d.barcode;$('newBarcodeText').textContent=d.barcode;JsBarcode('#newBarcodePreview',d.barcode,{format:'CODE128',displayValue:true,fontSize:16,width:2.5,margin:12,height:75,lineColor:'#000',background:'#fff'});}catch(e){msg('Gagal membuat barcode: '+e.message,false);}}
+generateBarcode();
+loadAll();
+</script>
+<script>
+(function(){
+const FINE_PER_DAY=1000; // samakan dengan FINE_PER_DAY di LibraryController.java
+let rScanner=null,rBusy=false,rLoans=[],rCurrent=null,rTimer=null;
+const rp=n=>'Rp '+Number(n).toLocaleString('id-ID');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function lateDays(due){const [y,m,d]=due.split('-').map(Number),t=new Date();return Math.max(0,Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(y,m-1,d))/86400000));}
+function status(l){const k=lateDays(l.dueDate);return k>0?`<span class="ret-badge late">Terlambat ${k} hari</span>`:'<span class="ret-badge ok">Tepat waktu</span>';}
+
+async function loadActive(){
+  rLoans=(await req('/loans')).filter(l=>l.status==='DIPINJAM');
+  $('rActiveRows').innerHTML=rLoans.map(l=>`<tr><td>${esc(l.bookTitle)}<br><small>${esc(l.barcode)}</small></td><td>${esc(l.memberName)}</td><td>${l.borrowDate}</td><td>${l.dueDate}</td><td>${status(l)}</td><td><button type="button" class="btn btn-sm btn-outline-primary" data-return="${esc(l.barcode)}">Kembalikan</button></td></tr>`).join('')||'<tr><td colspan="6">Tidak ada buku yang sedang dipinjam.</td></tr>';
+}
+function showEmpty(){rCurrent=null;$('rDetail').innerHTML='<p class="muted mb-0">Scan atau masukkan barcode buku untuk melihat data peminjamannya.</p>';}
+function showLoan(l){
+  rCurrent=l;const k=lateDays(l.dueDate),fine=k*FINE_PER_DAY;
+  $('rDetail').innerHTML=`<dl class="ret-info"><dt>Judul buku</dt><dd>${esc(l.bookTitle)}</dd><dt>Barcode</dt><dd>${esc(l.barcode)}</dd><dt>Peminjam</dt><dd>${esc(l.memberName)} (${esc(l.memberCode)})</dd><dt>Tanggal pinjam</dt><dd>${l.borrowDate}</dd><dt>Jatuh tempo</dt><dd>${l.dueDate}</dd></dl>`+
+  (k>0?`<div class="ret-box ret-late">Terlambat <b>${k} hari</b>. Perkiraan denda: <b>${rp(fine)}</b><div class="small">Rp${FINE_PER_DAY.toLocaleString('id-ID')} per hari. Jumlah final dihitung server saat dicatat.</div></div>`:'<div class="ret-box ret-ok">Dikembalikan <b>tepat waktu</b>. Tidak ada denda.</div>')+
+  '<button type="button" id="rConfirm" class="btn btn-primary">Konfirmasi pengembalian</button> <button type="button" id="rCancel" class="btn btn-outline-secondary">Batal</button>';
+  $('rConfirm').onclick=confirmReturn;$('rCancel').onclick=()=>{$('rBarcode').value='';showEmpty();};
+}
+async function lookup(code){
+  code=(code||'').trim();if(!code){msg('Barcode buku wajib diisi.',false);return;}
+  $('rBarcode').value=code;
+  try{await loadActive();}catch(e){msg(e.message,false);return;}
+  const l=rLoans.find(x=>x.barcode===code); // daftar sudah terurut dari ID terbaru
+  if(!l){rCurrent=null;$('rDetail').innerHTML=`<div class="ret-box ret-late mb-0">Tidak ada peminjaman aktif untuk barcode <b>${esc(code)}</b>. Buku ini mungkin sudah dikembalikan atau barcode salah.</div>`;return;}
+  showLoan(l);
+}
+async function confirmReturn(){
+  if(!rCurrent)return;const code=rCurrent.barcode,title=rCurrent.bookTitle;
+  $('rConfirm').disabled=true;
+  try{
+    const d=await post('/return',{barcode:code});
+    const text=d.message+' Terlambat '+d.lateDays+' hari. Denda: '+rp(d.fine);
+    msg(text);scanPopup('success','Pengembalian berhasil','Buku "'+title+'" sudah dikembalikan.');
+    $('rDetail').innerHTML=`<div class="ret-box ${d.fine>0?'ret-late':'ret-ok'} mb-0"><b>${esc(title)}</b> berhasil dikembalikan.<br>Terlambat ${d.lateDays} hari. Denda: <b>${rp(d.fine)}</b>${d.fine>0?'<div class="small">Pembayaran denda dapat ditandai lunas di menu Laporan &amp; Denda.</div>':''}</div>`;
+    rCurrent=null;$('rBarcode').value='';
+    loadAll(); // segarkan dashboard, laporan, dan riwayat
+    await loadActive();
+  }catch(e){msg(e.message,false);scanPopup('error','Pengembalian gagal',e.message);const b=$('rConfirm');if(b)b.disabled=false;}
+}
+
+async function startScan(){
+  if(!window.Html5Qrcode){$('rScanStatus').textContent='Library scanner belum termuat. Periksa koneksi internet.';return;}
+  if(rScanner&&rScanner.isScanning)return;
+  // tunggu kamera tab Transaksi benar-benar berhenti agar tidak berebut kamera
+  for(let i=0;i<30&&typeof scanner!=='undefined'&&scanner&&scanner.isScanning;i++)await sleep(100);
+  $('rStart').disabled=true;
+  try{
+    if(rScanner){try{await rScanner.clear();}catch(_){}}
+    rScanner=new Html5Qrcode('readerReturn',{verbose:false,formatsToSupport:[Html5QrcodeSupportedFormats.CODE_128,Html5QrcodeSupportedFormats.CODE_39,Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8,Html5QrcodeSupportedFormats.UPC_A,Html5QrcodeSupportedFormats.UPC_E,Html5QrcodeSupportedFormats.ITF,Html5QrcodeSupportedFormats.QR_CODE]});
+    $('rScanStatus').textContent='Meminta izin kamera...';
+    const cams=await Html5Qrcode.getCameras();
+    if(!cams||!cams.length)throw new Error('Kamera tidak ditemukan.');
+    const cam=cams.find(c=>/back|rear|environment|belakang/i.test(c.label))||cams[0];
+    rBusy=false;
+    await rScanner.start(cam.id,{fps:15,aspectRatio:1.777,videoConstraints:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}},async text=>{
+      if(rBusy)return;rBusy=true;
+      const code=text.trim();$('rScanStatus').textContent='Barcode terbaca: '+code;
+      try{await rScanner.stop();}catch(_){}
+      $('rStop').disabled=true;$('rStart').disabled=false;
+      await lookup(code);
+    },()=>{});
+    $('rStop').disabled=false;$('rScanStatus').textContent='Kamera aktif. Arahkan seluruh garis barcode ke kamera.';
+  }catch(e){
+    $('rStart').disabled=false;const d=e&&e.message?e.message:String(e);
+    $('rScanStatus').textContent='Scanner gagal: '+d+'. Kamera membutuhkan izin dan HTTPS atau localhost. Gunakan input manual.';
+  }
+}
+async function stopScan(){
+  try{if(rScanner&&rScanner.isScanning)await rScanner.stop();}catch(e){$('rScanStatus').textContent='Gagal menghentikan kamera: '+e.message;}
+  $('rStop').disabled=true;$('rStart').disabled=false;
+}
+
+$('rStart').onclick=startScan;$('rStop').onclick=stopScan;
+$('rSearch').onclick=()=>lookup($('rBarcode').value);
+$('rBarcode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lookup($('rBarcode').value);}});
+$('rRefresh').onclick=()=>loadActive().catch(e=>msg(e.message,false));
+$('rActiveRows').addEventListener('click',e=>{const b=e.target.closest('[data-return]');if(b){lookup(b.dataset.return);window.scrollTo({top:0,behavior:'smooth'});}});
+// capture phase: hentikan kamera ini lebih dulu saat pindah tab; mulai setelah tab terlihat
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-tab]');if(!b)return;
+  if(b.dataset.tab==='returnTab'){loadActive().catch(x=>msg(x.message,false));clearTimeout(rTimer);rTimer=setTimeout(startScan,0);}
+  else{clearTimeout(rTimer);stopScan();}
+},true);
+})();
+</script>
+<script>
+(function(){
+let mScanner=null,mBusy=false,mTimer=null;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+// ===== Kartu anggota (QR) =====
+window.printMemberCard=(code,name)=>{
+  const w=window.open('','_blank','width=460,height=560');
+  if(!w){msg('Izinkan pop-up untuk mencetak kartu anggota.',false);return;}
+  const safeCode=JSON.stringify(code).replace(/</g,'\\u003c');
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Kartu Anggota ${esc(code)}</title><script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"><\/script><style>body{font-family:Arial,sans-serif;text-align:center;padding:24px;color:#5c4b51}.card{width:300px;margin:auto;border:1px solid #d9b4bd;border-radius:14px;padding:20px 16px}.t{font-size:12px;letter-spacing:1.5px;color:#a97784;font-weight:700;margin-bottom:12px}#qr svg{width:190px;height:190px}.n{font-size:18px;font-weight:700;margin-top:12px}.c{font-size:14px;color:#927d83;margin-top:2px}.h{font-size:10px;color:#aaa;margin-top:12px}</style></head><body><div class="card"><div class="t">SMART LIBRARY · KARTU ANGGOTA</div><div id="qr"></div><div class="n">${esc(name)}</div><div class="c">${esc(code)}</div><div class="h">Tunjukkan QR ini saat meminjam buku</div></div><script>const q=qrcode(0,'M');q.addData(${safeCode});q.make();document.getElementById('qr').innerHTML=q.createSvgTag({cellSize:6,margin:0,scalable:true});window.onload=()=>setTimeout(()=>window.print(),400);<\/script></body></html>`);
+  w.document.close();
+};
+$('memberRows').addEventListener('click',e=>{const b=e.target.closest('[data-card]');if(b)printMemberCard(b.dataset.card,b.dataset.name);});
+
+// ===== Scan QR anggota di tab Transaksi =====
+function hideBox(){$('memberScanBox').classList.add('d-none');}
+async function stopMemberScan(){
+  clearTimeout(mTimer);
+  try{if(mScanner&&mScanner.isScanning)await mScanner.stop();}catch(_){}
+  hideBox();$('scanMemberBtn').disabled=false;
+}
+async function startMemberScan(){
+  if(!window.Html5Qrcode){scanPopup('error','Scanner belum siap','Library scanner belum termuat. Periksa koneksi internet.');return;}
+  if(mScanner&&mScanner.isScanning)return;
+  $('scanMemberBtn').disabled=true;
+  $('memberScanBox').classList.remove('d-none');
+  $('memberScanStatus').textContent='Meminta izin kamera...';
+  try{
+    // hentikan kamera scan buku agar tidak berebut kamera
+    if(typeof scanner!=='undefined'&&scanner&&scanner.isScanning){await stopCameraScan();await sleep(150);}
+    if(mScanner){try{await mScanner.clear();}catch(_){}}
+    mScanner=new Html5Qrcode('readerMember',{verbose:false,formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE,Html5QrcodeSupportedFormats.CODE_128]});
+    const cams=await Html5Qrcode.getCameras();
+    if(!cams||!cams.length)throw new Error('Kamera tidak ditemukan.');
+    const cam=cams.find(c=>/back|rear|environment|belakang/i.test(c.label))||cams[0];
+    mBusy=false;
+    await mScanner.start(cam.id,{fps:15,aspectRatio:1.777,qrbox:{width:230,height:230},videoConstraints:{facingMode:'environment'}},async text=>{
+      if(mBusy)return;mBusy=true;
+      const code=text.trim();
+      await stopMemberScan();
+      try{
+        const m=(await req('/members')).find(x=>String(x.memberCode).toLowerCase()===code.toLowerCase());
+        if(m){$('txMember').value=m.memberCode;scanPopup('success','Anggota berhasil discan!',m.name+' ('+m.memberCode+') sudah masuk ke kolom kode anggota.');}
+        else scanPopup('error','Anggota tidak terdaftar','Kode "'+code+'" tidak ada di data anggota. Daftarkan dulu di menu Anggota.');
+      }catch(err){scanPopup('error','Gagal memeriksa anggota',err.message);}
+    },()=>{});
+    $('memberScanStatus').textContent='Kamera aktif. Arahkan ke QR pada kartu anggota.';
+    clearTimeout(mTimer);
+    mTimer=setTimeout(()=>{if(mScanner&&mScanner.isScanning)scanPopup('error','QR belum terbaca','Dekatkan QR ke kamera dan hindari pantulan cahaya. Kamera tetap aktif.');},15000);
+  }catch(e){
+    hideBox();$('scanMemberBtn').disabled=false;
+    const d=e&&e.message?e.message:String(e);
+    scanPopup('error','Kamera gagal dibuka',d+'. Periksa izin kamera dan gunakan HTTPS atau localhost. Kode anggota bisa diketik manual.');
+  }
+}
+$('scanMemberBtn').onclick=startMemberScan;
+$('cancelMemberScan').onclick=stopMemberScan;
+// pindah tab -> matikan kamera scan anggota (fase capture agar jalan lebih dulu)
+document.addEventListener('click',e=>{if(e.target.closest('[data-tab]'))stopMemberScan();},true);
+})();
+</script>
+<script>
+// Pop up otomatis untuk semua notifikasi aksi (pinjam, kembali, simpan, hapus, denda, error)
+(function(){
+let lastPopup=0;
+const popupAsli=window.scanPopup,msgAsli=window.msg;
+// catat kapan pop up khusus (mis. hasil scan) ditampilkan agar tidak dobel
+window.scanPopup=function(){lastPopup=Date.now();return popupAsli.apply(this,arguments);};
+function val(id){const el=document.getElementById(id);return el?el.value.trim():'';}
+window.msg=function(text,ok=true){
+  msgAsli.call(this,text,ok);
+  if(Date.now()-lastPopup<600)return; // sudah ada pop up khusus untuk kejadian ini
+  let title=ok?'Berhasil!':'Gagal',body=text;
+  if(ok){
+    if(/^Peminjaman/i.test(text)){title='Peminjaman tercatat';body=text+(val('txBarcode')?' • Buku '+val('txBarcode'):'')+(val('txMember')?' • Anggota '+val('txMember'):'');}
+    else if(/^Pengembalian/i.test(text)){title='Pengembalian tercatat';body=text+(val('txBarcode')?' • Buku '+val('txBarcode'):'');}
+    else if(/buku berhasil disimpan/i.test(text))title='Buku tersimpan';
+    else if(/anggota berhasil didaftarkan/i.test(text))title='Anggota terdaftar';
+    else if(/berhasil dihapus/i.test(text))title='Data dihapus';
+    else if(/ditandai lunas/i.test(text))title='Denda lunas';
+  }
+  popupAsli(ok?'success':'error',title,body);
+};
+})();
+</script>
+</body></html>
